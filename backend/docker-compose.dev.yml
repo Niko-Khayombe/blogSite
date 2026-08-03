@@ -1,0 +1,24 @@
+# Local development: just the datastores. Run the API with `npm run start:dev`.
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: Konect
+      POSTGRES_PASSWORD: Konect
+      POSTGRES_DB: Konect
+    ports:
+      - "55432:5432"
+    volumes:
+      - Konect_postgres_dev_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+
+volumes:
+  Konect_postgres_dev_data:
