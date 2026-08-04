@@ -1,0 +1,13 @@
+{
+  "region": "us-east-1",
+  "app": {
+    "name": "konect-backend",
+    "root": "backend",
+    "framework": "nestjs",
+    "httpPort": 3000,
+    "build": {
+      "command": "npm run build",
+      "outputDirectory": "dist"
+    }
+  }
+}
