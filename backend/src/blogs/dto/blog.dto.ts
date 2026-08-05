@@ -32,9 +32,9 @@ export class CreateBlogDto {
   @MinLength(40)
   content: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ example: "https://res.cloudinary.com/demo/image.jpg" })
   @IsOptional()
-  @IsUrl()
+  @IsUrl({ require_host: false })
   coverImage?: string;
 
   @ApiPropertyOptional({ enum: BlogStatus, default: BlogStatus.DRAFT })

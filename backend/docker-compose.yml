@@ -39,7 +39,7 @@ services:
     environment:
       NODE_ENV: production
       PORT: 3000
-      DATABASE_URL: postgresql://Konect:Konect@postgres:5432/Konect?schema=public
+      DATABASE_URL: postgresql://neondb_owner:npg_FXf9hpq8mLvN@ep-dry-firefly-asjg908k-pooler.c-4.eu-central-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require
       REDIS_URL: redis://redis:6379
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET}
       JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET}

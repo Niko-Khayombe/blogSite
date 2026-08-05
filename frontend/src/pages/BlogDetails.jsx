@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   HiHeart,
@@ -8,7 +8,8 @@ import {
   HiOutlineShare,
 } from "react-icons/hi2";
 import { FaXTwitter, FaLinkedinIn, FaLink } from "react-icons/fa6";
-import { useBlogData } from "../context/BlogContext";
+import { useBlogData, normalizeBlog } from "../context/BlogContext";
+import { blogsApi } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import { users } from "../data/users";
@@ -16,6 +17,7 @@ import { categories } from "../data/categories";
 import { formatDate } from "../utils/format";
 import { Badge, Tag } from "../components/ui/Badge";
 import ReadingDial from "../components/ui/ReadingDial";
+import { PageLoader } from "../components/Loader/Loader";
 import { AuthorCard } from "../components/Sidebar/Sidebar";
 import BlogCard from "../components/BlogCard/BlogCard";
 import CommentCard from "../components/Comment/Comment";
@@ -33,9 +35,25 @@ export default function BlogDetails() {
   const { showToast } = useToast();
   const [commentText, setCommentText] = useState("");
   const [shareOpen, setShareOpen] = useState(false);
+  const [apiBlog, setApiBlog] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const fetchedRef = useRef(false);
 
-  const blog = blogs.find((b) => b.id === id);
+  const cached = blogs.find((b) => b.id === id);
+  const blog = cached || apiBlog;
 
+  useEffect(() => {
+    if (cached || fetchedRef.current) return;
+    fetchedRef.current = true;
+    setLoading(true);
+    blogsApi
+      .getById(id)
+      .then(({ data }) => setApiBlog(normalizeBlog(data?.data ?? data)))
+      .catch(() => setApiBlog(null))
+      .finally(() => setLoading(false));
+  }, [id, cached]);
+
+  if (loading && !blog) return <PageLoader />;
   if (!blog) return <NotFound />;
 
   const author = blog.author || users.find((u) => u.id === blog.authorId);

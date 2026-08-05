@@ -8,6 +8,7 @@ import { redisStore } from 'cache-manager-redis-yet';
 
 import { AuthModule } from './auth/auth.module';
 import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
+import { AppController } from './app.controller';
 import { BlogsModule } from './blogs/blogs.module';
 import { BookmarksModule } from './bookmarks/bookmarks.module';
 import { CategoriesModule } from './categories/categories.module';
@@ -61,7 +62,15 @@ import { UsersModule } from './users/users.module';
       useFactory: async (config: ConfigService) => {
         const redisUrl = config.get<string>('REDIS_URL');
         if (redisUrl) {
-          return { store: await redisStore({ url: redisUrl }), ttl: 60 };
+          try {
+            return { store: await redisStore({ url: redisUrl }), ttl: 60 };
+          } catch (err) {
+            console.warn(
+              `[CacheModule] Redis at ${redisUrl} is unavailable (${(err as Error)?.message}); ` +
+                'falling back to in-memory cache. Start Redis or unset REDIS_URL to enable caching.',
+            );
+            return { ttl: 60 };
+          }
         }
         // No REDIS_URL configured — falls back to Nest's in-memory cache store.
         return { ttl: 60 };
@@ -78,6 +87,7 @@ import { UsersModule } from './users/users.module';
     BookmarksModule,
     UploadsModule,
   ],
+  controllers: [AppController],
   providers: [
     { provide: APP_GUARD, useClass: JwtAuthGuard },
     { provide: APP_GUARD, useClass: ThrottlerGuard },

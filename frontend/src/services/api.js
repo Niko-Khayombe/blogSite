@@ -1,6 +1,7 @@
 import axios from "axios";
 
-const baseURL = import.meta.env.VITE_API_URL || "/api";
+const apiUrl = import.meta.env.VITE_API_URL;
+const baseURL = apiUrl ? `https://${apiUrl}/api` : "/api";
 
 export const api = axios.create({
   baseURL,
@@ -57,6 +58,17 @@ export const bookmarksApi = {
   list: (params) => api.get("/bookmarks", { params }),
   add: (blogId) => api.post(`/bookmarks/${blogId}`),
   remove: (blogId) => api.delete(`/bookmarks/${blogId}`),
+};
+
+// --- Uploads ---
+export const uploadsApi = {
+  uploadImage: (file) => {
+    const form = new FormData();
+    form.append("file", file);
+    return api.post("/uploads/image", form, {
+      headers: { "Content-Type": undefined },
+    });
+  },
 };
 
 export default api;

@@ -7,6 +7,7 @@ import Button from "../components/ui/Button";
 import { Tag } from "../components/ui/Badge";
 import { useBlogData } from "../context/BlogContext";
 import { useToast } from "../context/ToastContext";
+import { uploadsApi } from "../services/api";
 
 const categoryOptions = [];
 
@@ -22,6 +23,7 @@ export default function CreateBlog() {
   const [tagInput, setTagInput] = useState("");
   const [tags, setTags] = useState([]);
   const [coverPreview, setCoverPreview] = useState("");
+  const [coverFile, setCoverFile] = useState(null);
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
 
@@ -35,6 +37,7 @@ export default function CreateBlog() {
   const onFileChange = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setCoverFile(file);
     setCoverPreview(URL.createObjectURL(file));
   };
 
@@ -65,17 +68,29 @@ export default function CreateBlog() {
 
     setSaving(true);
     try {
+      let coverImage = undefined;
+      if (coverFile) {
+        try {
+          const { data } = await uploadsApi.uploadImage(coverFile);
+          coverImage = data?.url;
+        } catch {
+          showToast("Your cover image couldn't be uploaded; a default will be used instead.", "warning");
+        }
+      }
+
       const payload = {
         title: title.trim(),
         excerpt: content.trim().slice(0, 140) + "…",
         content: content.trim(),
-        coverImage: "https://picsum.photos/id/180/1200/700",
+        coverImage,
         categoryId: categoryId || categories[0]?.id,
         tags: tags.slice(0, 8),
         status,
       };
 
       await createBlog(payload);
+      setCoverFile(null);
+      setCoverPreview("");
       showToast(status === "draft" ? "Draft saved and ready for later." : "Your post is now live.", "success");
       navigate(status === "draft" ? "/dashboard" : "/blogs");
     } catch (err) {

@@ -4,7 +4,7 @@ import { blogsApi, bookmarksApi, categoriesApi, commentsApi, likesApi } from "..
 
 const BlogContext = createContext(null);
 
-const normalizeBlog = (blog) => ({
+export const normalizeBlog = (blog) => ({
   ...blog,
   id: blog.id,
   slug: blog.slug,
@@ -63,16 +63,16 @@ export function BlogProvider({ children }) {
       setError(null);
       try {
         const [blogsResponse, categoriesResponse, bookmarksResponse] = await Promise.allSettled([
-          blogsApi.list({ limit: 100, status: "PUBLISHED" }),
+          blogsApi.list({ limit: 50, status: "PUBLISHED" }),
           categoriesApi.list(),
-          isAuthenticated ? bookmarksApi.list({ limit: 100 }) : Promise.resolve({ value: { data: { data: [] } } }),
+          isAuthenticated ? bookmarksApi.list({ limit: 50 }) : Promise.resolve({ value: { data: { data: [] } } }),
         ]);
 
         const fetchedBlogs = blogsResponse.status === "fulfilled"
           ? (blogsResponse.value?.data?.data || blogsResponse.value?.data || []).map(normalizeBlog)
           : [];
         const fetchedDrafts = isAuthenticated && user?.id
-          ? (await blogsApi.list({ limit: 100, status: "DRAFT", authorId: user.id }).catch(() => ({ data: { data: [] } }))).data?.data || []
+          ? (await blogsApi.list({ limit: 50, status: "DRAFT", authorId: user.id }).catch(() => ({ data: { data: [] } }))).data?.data || []
           : [];
 
         const fetchedCategories = categoriesResponse.status === "fulfilled"
